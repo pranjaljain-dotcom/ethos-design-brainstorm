@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Brainstorm — CC Payments for Agent Debt | PRD #01</title>
+<style>
+  :root {
+    --blue-700: #1B4FD8;
+    --blue-600: #2563EB;
+    --blue-100: #DBEAFE;
+    --blue-50:  #EFF6FF;
+    --green-600: #16A34A;
+    --green-100: #DCFCE7;
+    --red-600: #DC2626;
+    --red-100: #FEE2E2;
+    --amber-600: #D97706;
+    --amber-100: #FEF3C7;
+    --gray-900: #111827;
+    --gray-700: #374151;
+    --gray-600: #4B5563;
+    --gray-500: #6B7280;
+    --gray-400: #9CA3AF;
+    --gray-200: #E5E7EB;
+    --gray-100: #F3F4F6;
+    --gray-50:  #F9FAFB;
+    --white:    #FFFFFF;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow:    0 1px 3px 0 rgb(0 0 0 / 0.10), 0 1px 2px -1px rgb(0 0 0 / 0.10);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.10);
+    --radius-sm: 6px;
+    --radius:    8px;
+    --radius-lg: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: #F0F4F8;
+    color: var(--gray-900);
+    min-height: 100vh;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .page-header .logo {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--blue-700);
+    letter-spacing: -0.3px;
+  }
+  .page-header .divider { width: 1px; height: 20px; background: var(--gray-200); }
+  .page-header .title { font-size: 13px; color: var(--gray-500); font-weight: 500; }
+  .page-header .badge {
+    margin-left: auto;
+    background: var(--amber-100);
+    color: var(--amber-600);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid #FDE68A;
+  }
+
+  /* ── Direction tabs ── */
+  .direction-nav {
+    display: flex;
+    gap: 0;
+    padding: 24px 24px 0;
+    border-bottom: 2px solid var(--gray-200);
+    background: transparent;
+  }
+  .dir-tab {
+    padding: 12px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-500);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    outline: none;
+  }
+  .dir-tab:hover { color: var(--gray-700); }
+  .dir-tab.active { color: var(--blue-700); border-bottom-color: var(--blue-700); }
+  .dir-tab .tab-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6; }
+  .dir-tab .tab-name { font-size: 14px; font-weight: 600; }
+
+  /* ── Direction sections ── */
+  .direction-section { display: none; padding: 28px 24px 40px; }
+  .direction-section.active { display: block; }
+
+  /* ── Section header ── */
+  .section-header { margin-bottom: 20px; }
+  .section-header h2 { font-size: 18px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+  .section-header p { font-size: 13px; color: var(--gray-600); line-height: 1.5; max-width: 680px; }
+  .section-header .meta-row { display: flex; gap: 8px; margin-top: 10px; }
+  .meta-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .tag-pro { background: var(--green-100); color: var(--green-600); }
+  .tag-con { background: var(--red-100); color: var(--red-600); }
+  .tag-neutral { background: var(--blue-100); color: var(--blue-700); }
+  .tag-fit { background: #F3E8FF; color: #7C3AED; }
+
+  /* ── State switcher ── */
+  .state-bar {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .state-bar .label { font-size: 11px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-right: 4px; }
+  .state-btn {
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 99px;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-600);
+    transition: all 0.12s;
+  }
+  .state-btn:hover { border-color: var(--blue-600); color: var(--blue-600); }
+  .state-btn.active { background: var(--blue-700); color: white; border-color: var(--blue-700); }
+
+  /* ── Portal frame ── */
+  .portal-frame {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    max-width: 960px;
+  }
+
+  /* Portal top bar */
+  .portal-topbar {
+    background: var(--blue-700);
+    color: white;
+    padding: 0 20px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .portal-topbar .p-logo { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+  .portal-topbar .p-spacer { flex: 1; }
+  .portal-topbar .p-agent { font-size: 12px; opacity: 0.85; }
+  .portal-topbar .p-avatar {
+    width: 28px; height: 28px; background: rgba(255,255,255,0.25); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+
+  /* Portal layout */
+  .portal-body { display: flex; min-height: 540px; }
+
+  /* Sidebar */
+  .portal-sidebar {
+    width: 188px;
+    background: var(--gray-50);
+    border-right: 1px solid var(--gray-200);
+    padding: 16px 0;
+    flex-shrink: 0;
+  }
+  .sidebar-item {
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.12s;
+  }
+  .sidebar-item:hover { background: var(--gray-100); color: var(--gray-900); }
+  .sidebar-item.active { background: var(--blue-50); color: var(--blue-700); font-weight: 600; border-right: 3px solid var(--blue-700); }
+  .sidebar-item .s-icon { font-size: 15px; width: 18px; text-align: center; }
+  .sidebar-debt {
+    margin: 12px 12px;
+    padding: 12px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-radius: var(--radius);
+  }
+  .sidebar-debt .debt-label { font-size: 10px; font-weight: 600; color: var(--red-600); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .sidebar-debt .debt-amount { font-size: 18px; font-weight: 700; color: var(--red-600); }
+  .sidebar-debt .debt-sub { font-size: 10px; color: #EF4444; margin-top: 2px; }
+
+  /* Main content */
+  .portal-main { flex: 1; padding: 24px; overflow-y: auto; }
+  .portal-page-title { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .portal-page-sub { font-size: 13px; color: var(--gray-500); margin-bottom: 20px; }
+
+  /* ── Card component ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--gray-200);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-body { padding: 18px; }
+
+  /* ── Alert ── */
+  .alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .alert-warning { background: var(--amber-100); border: 1px solid #FDE68A; color: #92400E; }
+  .alert-error { background: var(--red-100); border: 1px solid #FECACA; color: #991B1B; }
+  .alert-info { background: var(--blue-50); border: 1px solid #BFDBFE; color: #1E40AF; }
+  .alert-success { background: var(--green-100); border: 1px solid #BBF7D0; color: #166534; }
+  .alert-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Form elements ── */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; letter-spacing: 0.1px; }
+  .form-label .optional { font-weight: 400; color: var(--gray-400); margin-left: 4px; }
+  .form-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    color: var(--gray-900);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .form-input:focus { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .form-input.has-prefix { padding-left: 30px; }
+  .input-wrap { position: relative; }
+  .input-prefix { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: 14px; pointer-events: none; }
+  .form-hint { font-size: 11px; color: var(--gray-400); margin-top: 5px; }
+  .form-error { font-size: 11px; color: var(--red-600); margin-top: 5px; }
+
+  .input-row { display: grid; gap: 12px; }
+  .col-2 { grid-template-columns: 1fr 1fr; }
+  .col-3 { grid-template-columns: 2fr 1fr 1fr; }
+
+  /* Radio method selector */
+  .method-options { display: flex; flex-direction: column; gap: 10px; }
+  .method-option {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--white);
+  }
+  .method-option:hover { border-color: var(--blue-400, #60A5FA); background: var(--blue-50); }
+  .method-option.selected { border-color: var(--blue-600); background: var(--blue-50); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+  .method-option input[type="radio"] { margin-top: 2px; accent-color: var(--blue-600); width: 16px; height: 16px; flex-shrink: 0; }
+  .method-option .method-content { flex: 1; }
+  .method-option .method-name { font-size: 14px; font-weight: 600; color: var(--gray-900); display: flex; align-items: center; gap: 8px; }
+  .method-option .method-sub { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+  .method-option .method-fee { margin-left: auto; text-align: right; }
+  .method-option .fee-amount { font-size: 12px; font-weight: 600; color: var(--gray-600); }
+  .method-option .fee-label { font-size: 11px; color: var(--gray-400); }
+  .fee-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .fee-badge-free { background: var(--green-100); color: var(--green-600); }
+  .fee-badge-paid { background: var(--amber-100); color: var(--amber-600); }
+
+  /* Card input group */
+  .card-input-section {
+    padding: 14px 16px;
+    background: var(--gray-50);
+    border: 1.5px solid var(--blue-600);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    margin-top: -10px;
+  }
+  .card-brand-row { display: flex; gap: 6px; margin-bottom: 12px; }
+  .card-brand { font-size: 18px; opacity: 0.6; }
+  .card-brand.active { opacity: 1; }
+
+  /* Save card checkbox */
+  .checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .checkbox-row input { accent-color: var(--blue-600); width: 14px; height: 14px; }
+  .checkbox-row label { font-size: 12px; color: var(--gray-600); }
+
+  /* Divider */
+  .divider-line { border: none; border-top: 1px solid var(--gray-200); margin: 16px 0; }
+
+  /* Fee breakdown */
+  .fee-breakdown { background: var(--gray-50); border-radius: var(--radius-sm); padding: 14px; }
+  .fee-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 8px; }
+  .fee-row:last-child { margin-bottom: 0; }
+  .fee-row .fee-desc { color: var(--gray-600); }
+  .fee-row .fee-val { font-weight: 500; color: var(--gray-900); }
+  .fee-row.total .fee-desc { font-weight: 700; color: var(--gray-900); }
+  .fee-row.total .fee-val { font-weight: 700; font-size: 15px; color: var(--gray-900); }
+  .fee-row.highlight .fee-val { color: var(--amber-600); font-weight: 600; }
+  .fee-divider { border: none; border-top: 1px solid var(--gray-200); margin: 10px 0; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.12s;
+    outline: none;
+  }
+  .btn-primary { background: var(--blue-700); color: white; flex: 1; }
+  .btn-primary:hover { background: var(--blue-600); }
+  .btn-secondary { background: var(--white); color: var(--gray-700); border: 1.5px solid var(--gray-200); padding: 10px 16px; }
+  .btn-secondary:hover { background: var(--gray-50); }
+  .btn-ghost { background: none; color: var(--blue-700); font-size: 13px; font-weight: 600; padding: 0; border: none; }
+  .btn-danger { background: var(--red-100); color: var(--red-600); border: 1.5px solid #FECACA; padding: 6px 12px; font-size: 12px; }
+
+  /* ────────────────── DIRECTION B: Payment Hub ────────────────── */
+  .hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .saved-method-card {
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.12s;
+    cursor: pointer;
+    background: var(--white);
+  }
+  .saved-method-card:hover { border-color: var(--blue-600); background: var(--blue-50); }
+  .saved-method-card.selected-card { border-color: var(--blue-600); background: var(--blue-50); }
+  .card-icon-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; flex-shrink: 0;
+  }
+  .icon-cc { background: #EEF2FF; }
+  .icon-ach { background: var(--green-100); }
+  .saved-method-info { flex: 1; }
+  .saved-method-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .saved-method-sub { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+  .saved-method-actions { display: flex; gap: 6px; margin-top: 6px; }
+  .link-btn { font-size: 11px; color: var(--blue-700); background: none; border: none; cursor: pointer; font-weight: 600; text-decoration: underline; }
+  .add-method-card {
+    border: 1.5px dashed var(--gray-300);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--gray-500);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.12s;
+    background: var(--white);
+  }
+  .add-method-card:hover { border-color: var(--blue-600); color: var(--blue-700); background: var(--blue-50); }
+
+  .payment-summary-card {
+    background: linear-gradient(135deg, var(--blue-700) 0%, #1E3FAE 100%);
+    color: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .psc-label { font-size: 11px; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .psc-amount { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .psc-sub { font-size: 12px; opacity: 0.75; }
+  .psc-divider { border: none; border-top: 1px solid rgba(255,255,255,0.2); margin: 14px 0; }
+  .psc-row { display: flex; justify-content: space-between; font-size: 12px; opacity: 0.85; margin-bottom: 6px; }
+
+  .history-list { margin-top: 4px; }
+  .history-item { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray-100); font-size: 13px; gap: 12px; }
+  .history-item:last-child { border-bottom: none; }
+  .history-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+  .h-success { background: var(--green-100); }
+  .h-pending { background: var(--amber-100); }
+  .history-info { flex: 1; }
+  .history-title { font-weight: 500; color: var(--gray-900); }
+  .history-date { font-size: 11px; color: var(--gray-400); margin-top: 1px; }
+  .history-amount { font-weight: 600; color: var(--gray-700); }
+
+  /* ────────────────── DIRECTION C: Stepper ────────────────── */
+  .stepper { display: flex; align-items: center; margin-bottom: 28px; }
+  .step-item { display: flex; align-items: center; flex: 1; }
+  .step-item:last-child { flex: 0; }
+  .step-circle {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-done { background: var(--green-600); color: white; }
+  .step-active { background: var(--blue-700); color: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+  .step-pending { background: var(--gray-100); color: var(--gray-400); }
+  .step-label { font-size: 11px; font-weight: 600; margin-top: 5px; text-align: center; }
+  .step-label-done { color: var(--green-600); }
+  .step-label-active { color: var(--blue-700); }
+  .step-label-pending { color: var(--gray-400); }
+  .step-connector { flex: 1; height: 2px; margin: 0 8px; }
+  .conn-done { background: var(--green-600); }
+  .conn-pending { background: var(--gray-200); }
+  .step-col { display: flex; flex-direction: column; align-items: center; }
+
+  .method-option-c {
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 12px;
+    background: var(--white);
+  }
+  .method-option-c:hover { border-color: var(--blue-400, #60A5FA); background: var(--blue-50); }
+  .method-option-c.selected-c { border-color: var(--blue-700); background: var(--blue-50); box-shadow: 0 0 0 4px rgba(27,79,216,0.08); }
+  .moc-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .moc-header input { accent-color: var(--blue-700); width: 18px; height: 18px; }
+  .moc-icon { font-size: 22px; }
+  .moc-name { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+  .moc-badge { margin-left: auto; }
+  .moc-body { padding-left: 30px; }
+  .moc-stored { font-size: 13px; color: var(--gray-600); margin-bottom: 4px; }
+  .moc-total { display: flex; justify-content: space-between; align-items: baseline; }
+  .moc-total-label { font-size: 12px; color: var(--gray-500); }
+  .moc-total-val { font-size: 20px; font-weight: 700; color: var(--gray-900); }
+  .moc-fee-note { font-size: 11px; color: var(--amber-600); font-weight: 600; background: var(--amber-100); padding: 3px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .moc-fee-free { font-size: 11px; color: var(--green-600); font-weight: 600; background: var(--green-100); padding: 3px 8px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+
+  .stepper-footer { display: flex; gap: 10px; margin-top: 24px; align-items: center; }
+  .step-back-btn { background: none; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--gray-600); cursor: pointer; }
+  .step-next-btn { flex: 1; background: var(--blue-700); color: white; border: none; border-radius: var(--radius-sm); padding: 11px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .step-progress { font-size: 12px; color: var(--gray-400); margin-left: auto; }
+
+  /* Confirm review box */
+  .review-box { background: var(--gray-50); border: 1.5px solid var(--gray-200); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .review-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--gray-200); font-size: 13px; }
+  .review-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .review-label { color: var(--gray-500); }
+  .review-val { font-weight: 600; color: var(--gray-900); }
+  .review-total { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .review-total-label { font-size: 14px; font-weight: 600; color: var(--gray-700); }
+
+  /* ── Notes panel ── */
+  .notes-panel {
+    margin-top: 24px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 960px;
+  }
+  .notes-panel-header { background: var(--gray-100); padding: 10px 16px; font-size: 12px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.5px; display: flex; gap: 16px; }
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+  .note-col { padding: 16px; border-right: 1px solid var(--gray-200); }
+  .note-col:last-child { border-right: none; }
+  .note-col h4 { font-size: 12px; font-weight: 700; color: var(--gray-700); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .note-item { font-size: 12px; color: var(--gray-600); padding: 4px 0; display: flex; gap: 6px; line-height: 1.4; }
+  .note-dot { flex-shrink: 0; font-size: 14px; }
+  .note-dot-pro { color: var(--green-600); }
+  .note-dot-con { color: var(--red-600); }
+  .note-dot-q { color: var(--amber-600); }
+
+  /* Success state */
+  .success-screen { text-align: center; padding: 32px 24px; }
+  .success-circle { width: 64px; height: 64px; background: var(--green-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; }
+  .success-title { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 8px; }
+  .success-sub { font-size: 13px; color: var(--gray-500); line-height: 1.6; margin-bottom: 24px; }
+  .success-ref { font-size: 11px; font-family: monospace; background: var(--gray-100); padding: 4px 10px; border-radius: 4px; color: var(--gray-600); }
+
+  /* Error state overlay */
+  .error-card { border: 1.5px solid #FECACA; background: #FFF5F5; }
+
+  /* Terminated agent state */
+  .terminated-notice {
+    background: #FFFBEB;
+    border: 1.5px solid #FDE68A;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .terminated-icon { font-size: 20px; }
+  .terminated-body h4 { font-size: 13px; font-weight: 700; color: #92400E; margin-bottom: 4px; }
+  .terminated-body p { font-size: 12px; color: #B45309; line-height: 1.5; }
+
+  /* Min payment badge */
+  .min-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; background: var(--blue-50); color: var(--blue-700); padding: 3px 8px; border-radius: 99px; font-weight: 600; margin-left: 8px; }
+
+  /* Scroll */
+  .portal-main { max-height: 560px; overflow-y: auto; }
+  .portal-main::-webkit-scrollbar { width: 4px; }
+  .portal-main::-webkit-scrollbar-track { background: transparent; }
+  .portal-main::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+
+  /* Comparison table */
+  .comparison-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+  .comparison-table th { background: var(--gray-100); padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-600); border-bottom: 2px solid var(--gray-200); }
+  .comparison-table td { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); color: var(--gray-700); vertical-align: top; line-height: 1.5; }
+  .comparison-table tr:last-child td { border-bottom: none; }
+  .comparison-table tr:hover td { background: var(--gray-50); }
+  .ct-rec { font-size: 10px; font-weight: 700; background: var(--blue-700); color: white; padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ PAGE HEADER ═══════════════════ -->
+<div class="page-header">
+  <span class="logo">ethos-prt</span>
+  <div class="divider"></div>
+  <span class="title">Design Brainstorm — Stage 6</span>
+  <div class="divider"></div>
+  <span class="title" style="color:var(--gray-400)">PRD #01 · Credit Card Payments for Agent Debt</span>
+  <div class="badge">⚠️ Awaiting PM direction pick</div>
+</div>
+
+<!-- ═══════════════════ DIRECTION TABS ═══════════════════ -->
+<div class="direction-nav">
+  <button class="dir-tab active" onclick="switchDir('a')">
+    <span class="tab-label">Direction A</span>
+    <span class="tab-name">Method Toggle</span>
+  </button>
+  <button class="dir-tab" onclick="switchDir('b')">
+    <span class="tab-label">Direction B</span>
+    <span class="tab-name">Payment Hub</span>
+  </button>
+  <button class="dir-tab" onclick="switchDir('c')">
+    <span class="tab-label">Direction C</span>
+    <span class="tab-name">Guided Stepper</span>
+  </button>
+  <button class="dir-tab" onclick="switchDir('compare')" style="margin-left:auto">
+    <span class="tab-label">Overview</span>
+    <span class="tab-name">Comparison ↗</span>
+  </button>
+</div>
+
+<!-- ═══════════════════ DIRECTION A ═══════════════════ -->
+<div id="dir-a" class="direction-section active">
+  <div class="section-header">
+    <h2>Direction A — Method Toggle <span style="font-size:13px;font-weight:500;color:var(--gray-500)">(Minimal Disruption)</span></h2>
+    <p>Extend the existing "Make a Payment" form with a radio selector — ACH or Credit Card. When CC is selected, card inputs and the fee line item appear inline. No new pages, no navigation changes.</p>
+    <div class="meta-row">
+      <span class="meta-tag tag-pro">✓ Lowest engineering lift</span>
+      <span class="meta-tag tag-pro">✓ Familiar to existing users</span>
+      <span class="meta-tag tag-con">✗ Long form when CC fields expand</span>
+      <span class="meta-tag tag-neutral">Stripe: minimal integration change</span>
+    </div>
+  </div>
+
+  <div class="state-bar">
+    <span class="label">State:</span>
+    <button class="state-btn active" onclick="setStateA('default')">Default (ACH selected)</button>
+    <button class="state-btn" onclick="setStateA('cc-selected')">CC Selected</button>
+    <button class="state-btn" onclick="setStateA('cc-stored')">Stored CC</button>
+    <button class="state-btn" onclick="setStateA('confirm')">Confirmation</button>
+    <button class="state-btn" onclick="setStateA('success')">Success</button>
+    <button class="state-btn" onclick="setStateA('error')">Card Declined</button>
+    <button class="state-btn" onclick="setStateA('terminated')">Terminated Agent</button>
+  </div>
+
+  <div class="portal-frame">
+    <!-- Portal top bar -->
+    <div class="portal-topbar">
+      <span class="p-logo">Ethos Agent Portal</span>
+      <div class="p-spacer"></div>
+      <span class="p-agent">Maria Chen · Agent #A-4821</span>
+      <div class="p-avatar">MC</div>
+    </div>
+    <div class="portal-body">
+      <!-- Sidebar -->
+      <div class="portal-sidebar">
+        <div class="sidebar-debt">
+          <div class="debt-label">Outstanding Debt</div>
+          <div class="debt-amount">$2,450.00</div>
+          <div class="debt-sub">⚠ Portal access at risk</div>
+        </div>
+        <div class="sidebar-item"><span class="s-icon">📊</span> Dashboard</div>
+        <div class="sidebar-item"><span class="s-icon">📄</span> Policies</div>
+        <div class="sidebar-item active"><span class="s-icon">💳</span> Payments</div>
+        <div class="sidebar-item"><span class="s-icon">👤</span> Account</div>
+        <div class="sidebar-item"><span class="s-icon">📞</span> Support</div>
+      </div>
+      <!-- Main -->
+      <div class="portal-main" id="main-a">
+        <!-- Content injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="notes-panel">
+    <div class="notes-panel-header">Design Notes — Direction A</div>
+    <div class="notes-grid">
+      <div class="note-col">
+        <h4>Strengths</h4>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Minimum engineering: one new UI section in existing form</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> No new navigation routes needed</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Fee transparency is immediate (inline)</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Terminated agent path is a completely separate Stripe-hosted link — keeps portal simple</div>
+      </div>
+      <div class="note-col">
+        <h4>Trade-offs</h4>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> Form gets long when CC fields expand — mobile concern</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> No dedicated place to manage saved methods — buried in form</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> "No default method" rule creates re-selection friction on every visit</div>
+      </div>
+      <div class="note-col">
+        <h4>Open Questions</h4>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Where do agents manage/update stored CC outside of payment flow?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Does expanding CC inputs cause scroll issues on mobile?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> State-restricted states: hide CC radio or show with tooltip?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DIRECTION B ═══════════════════ -->
+<div id="dir-b" class="direction-section">
+  <div class="section-header">
+    <h2>Direction B — Payment Hub <span style="font-size:13px;font-weight:500;color:var(--gray-500)">(Manage First)</span></h2>
+    <p>A dedicated "Payments" page that shows saved methods, outstanding balance summary, and payment history. Agents manage their wallet first, then tap "Make a Payment" to initiate a one-time or plan payment using any stored method.</p>
+    <div class="meta-row">
+      <span class="meta-tag tag-pro">✓ Best for payment plan agents</span>
+      <span class="meta-tag tag-pro">✓ Wallet management is first-class</span>
+      <span class="meta-tag tag-con">✗ More screens / nav items</span>
+      <span class="meta-tag tag-fit">Best fit: agents on recurring plans</span>
+    </div>
+  </div>
+
+  <div class="state-bar">
+    <span class="label">State:</span>
+    <button class="state-btn active" onclick="setStateB('hub')">Payment Hub</button>
+    <button class="state-btn" onclick="setStateB('add-cc')">Add Credit Card</button>
+    <button class="state-btn" onclick="setStateB('make-payment')">Make Payment</button>
+    <button class="state-btn" onclick="setStateB('confirm-b')">Confirm</button>
+    <button class="state-btn" onclick="setStateB('empty')">No Methods Saved</button>
+  </div>
+
+  <div class="portal-frame">
+    <div class="portal-topbar">
+      <span class="p-logo">Ethos Agent Portal</span>
+      <div class="p-spacer"></div>
+      <span class="p-agent">Maria Chen · Agent #A-4821</span>
+      <div class="p-avatar">MC</div>
+    </div>
+    <div class="portal-body">
+      <div class="portal-sidebar">
+        <div class="sidebar-debt">
+          <div class="debt-label">Outstanding Debt</div>
+          <div class="debt-amount">$2,450.00</div>
+          <div class="debt-sub">⚠ Portal access at risk</div>
+        </div>
+        <div class="sidebar-item"><span class="s-icon">📊</span> Dashboard</div>
+        <div class="sidebar-item"><span class="s-icon">📄</span> Policies</div>
+        <div class="sidebar-item active"><span class="s-icon">💳</span> Payments</div>
+        <div class="sidebar-item"><span class="s-icon">👤</span> Account</div>
+        <div class="sidebar-item"><span class="s-icon">📞</span> Support</div>
+      </div>
+      <div class="portal-main" id="main-b"></div>
+    </div>
+  </div>
+
+  <div class="notes-panel">
+    <div class="notes-panel-header">Design Notes — Direction B</div>
+    <div class="notes-grid">
+      <div class="note-col">
+        <h4>Strengths</h4>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Treats payment methods as persistent, managed objects — not session inputs</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Payment history visible without a separate flow</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> "Multi-stored method" edge case handled naturally (just pick from list)</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Plan installments surface naturally on the hub</div>
+      </div>
+      <div class="note-col">
+        <h4>Trade-offs</h4>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> Higher engineering cost: new page, new card management component, history table</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> Agents with no saved methods see an empty hub — cold start UX needed</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> More clicks for a quick one-off payment</div>
+      </div>
+      <div class="note-col">
+        <h4>Open Questions</h4>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Does "Make a Payment" CTA open a modal or navigate to a new page?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Should the hub show the plan schedule (installment dates + amounts)?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Table component doesn't exist in DS — need net-new or workaround for history</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ DIRECTION C ═══════════════════ -->
+<div id="dir-c" class="direction-section">
+  <div class="section-header">
+    <h2>Direction C — Guided Stepper <span style="font-size:13px;font-weight:500;color:var(--gray-500)">(Progressive Disclosure)</span></h2>
+    <p>A 3-step checkout wizard: <strong>Amount → Method → Confirm</strong>. Fee impact is shown live as method is selected in Step 2. Each step is focused and scannable. Best for making the fee transparent without front-loading cognitive load.</p>
+    <div class="meta-row">
+      <span class="meta-tag tag-pro">✓ Best fee transparency UX</span>
+      <span class="meta-tag tag-pro">✓ Mobile-optimised by default</span>
+      <span class="meta-tag tag-con">✗ More clicks for simple payments</span>
+      <span class="meta-tag tag-fit">Recommended direction</span>
+    </div>
+  </div>
+
+  <div class="state-bar">
+    <span class="label">State:</span>
+    <button class="state-btn active" onclick="setStateC('step1')">Step 1: Amount</button>
+    <button class="state-btn" onclick="setStateC('step2-ach')">Step 2: Method (ACH)</button>
+    <button class="state-btn" onclick="setStateC('step2-cc')">Step 2: Method (CC)</button>
+    <button class="state-btn" onclick="setStateC('step3')">Step 3: Confirm</button>
+    <button class="state-btn" onclick="setStateC('success-c')">Success</button>
+    <button class="state-btn" onclick="setStateC('error-c')">Decline Error</button>
+  </div>
+
+  <div class="portal-frame">
+    <div class="portal-topbar">
+      <span class="p-logo">Ethos Agent Portal</span>
+      <div class="p-spacer"></div>
+      <span class="p-agent">Maria Chen · Agent #A-4821</span>
+      <div class="p-avatar">MC</div>
+    </div>
+    <div class="portal-body">
+      <div class="portal-sidebar">
+        <div class="sidebar-debt">
+          <div class="debt-label">Outstanding Debt</div>
+          <div class="debt-amount">$2,450.00</div>
+          <div class="debt-sub">⚠ Portal access at risk</div>
+        </div>
+        <div class="sidebar-item"><span class="s-icon">📊</span> Dashboard</div>
+        <div class="sidebar-item"><span class="s-icon">📄</span> Policies</div>
+        <div class="sidebar-item active"><span class="s-icon">💳</span> Payments</div>
+        <div class="sidebar-item"><span class="s-icon">👤</span> Account</div>
+        <div class="sidebar-item"><span class="s-icon">📞</span> Support</div>
+      </div>
+      <div class="portal-main" id="main-c"></div>
+    </div>
+  </div>
+
+  <div class="notes-panel">
+    <div class="notes-panel-header">Design Notes — Direction C</div>
+    <div class="notes-grid">
+      <div class="note-col">
+        <h4>Strengths</h4>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Fee is always seen before confirming — reduces chargeback risk from "I didn't know"</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Each step is scannable — no overwhelming form</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Easy to add state-restriction logic at Step 2 (hide CC option)</div>
+        <div class="note-item"><span class="note-dot note-dot-pro">+</span> Natural fit for both one-time and plan installment flows</div>
+      </div>
+      <div class="note-col">
+        <h4>Trade-offs</h4>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> 3 steps vs. 1 form — more interaction cost for simple ACH users</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> Stepper component may not exist in DS — needs net-new or composing from tokens</div>
+        <div class="note-item"><span class="note-dot note-dot-con">−</span> No payment history shown in this flow (user must navigate separately)</div>
+      </div>
+      <div class="note-col">
+        <h4>Open Questions</h4>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Does "save card" prompt appear in Step 2 or Step 3?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> If agent has no stored method — does Step 2 show form fields inline?</div>
+        <div class="note-item"><span class="note-dot note-dot-q">?</span> Fee display on plan installments: show once at plan setup or every step?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ COMPARISON ═══════════════════ -->
+<div id="dir-compare" class="direction-section">
+  <div class="section-header">
+    <h2>Direction Comparison</h2>
+    <p>Side-by-side evaluation across the criteria that matter most for this feature: agent trust around fees, engineering cost, handling of the $50 minimum, and mobile readiness.</p>
+  </div>
+  <div class="portal-frame" style="padding:24px">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Criteria</th>
+          <th>A — Method Toggle</th>
+          <th>B — Payment Hub</th>
+          <th>C — Guided Stepper <span class="ct-rec">Recommended</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Fee transparency</strong></td>
+          <td>Inline, appears on method switch. ✓ Good</td>
+          <td>Shown at payment confirmation only. ○ Adequate</td>
+          <td>Shown step-by-step with live total update. ✓✓ Best</td>
+        </tr>
+        <tr>
+          <td><strong>Engineering cost</strong></td>
+          <td>Lowest — extend existing form</td>
+          <td>Highest — new page, card management, history table</td>
+          <td>Medium — stepper component + 3 screens</td>
+        </tr>
+        <tr>
+          <td><strong>$50 minimum enforcement</strong></td>
+          <td>Inline validation on amount field. Works.</td>
+          <td>Inline validation at payment modal. Works.</td>
+          <td>Enforced in Step 1 before user proceeds. ✓ Cleanest</td>
+        </tr>
+        <tr>
+          <td><strong>Stored CC management</strong></td>
+          <td>Buried inside payment form. ✗ Weak</td>
+          <td>First-class on hub. ✓✓ Best</td>
+          <td>In-flow during Step 2. ○ Adequate</td>
+        </tr>
+        <tr>
+          <td><strong>Payment plan agents</strong></td>
+          <td>Works — method switch option in form</td>
+          <td>Hub shows installment schedule. ✓ Best</td>
+          <td>Method carries over to plan. ✓ Good</td>
+        </tr>
+        <tr>
+          <td><strong>Mobile experience</strong></td>
+          <td>Long form on scroll. ✗ Weak</td>
+          <td>Two-column layout breaks on mobile. ✗ Weak</td>
+          <td>Single-column, one step at a time. ✓✓ Best</td>
+        </tr>
+        <tr>
+          <td><strong>State-restriction logic</strong></td>
+          <td>Disable/hide radio button. ○ Works</td>
+          <td>Hide CC from method list. ○ Works</td>
+          <td>Gate at Step 2 entry. ✓ Cleanest</td>
+        </tr>
+        <tr>
+          <td><strong>Cold start (no saved method)</strong></td>
+          <td>Show empty card inputs. ✓ Fine</td>
+          <td>Empty hub state needed. ✗ Needs design</td>
+          <td>Show input fields in Step 2. ✓ Fine</td>
+        </tr>
+        <tr>
+          <td><strong>Terminated agent path</strong></td>
+          <td>Separate Stripe-hosted link (out of portal)</td>
+          <td>Separate Stripe-hosted link (out of portal)</td>
+          <td>Separate Stripe-hosted link (out of portal)</td>
+        </tr>
+        <tr>
+          <td><strong>DS component gaps</strong></td>
+          <td>None — extends existing inputs</td>
+          <td>Table, Card management — 2 net-new</td>
+          <td>Stepper — 1 net-new</td>
+        </tr>
+        <tr>
+          <td><strong>PM recommendation</strong></td>
+          <td>Good for Phase 1 MVP if timeline is tight</td>
+          <td>Best long-term, revisit in Phase 2</td>
+          <td><strong>Recommended for Phase 1</strong> — best UX/cost balance</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:20px;padding:16px;background:var(--blue-50);border:1.5px solid var(--blue-600);border-radius:var(--radius);max-width:640px">
+      <div style="font-size:13px;font-weight:700;color:var(--blue-700);margin-bottom:6px">📌 Recommended: Direction C — Guided Stepper</div>
+      <div style="font-size:13px;color:var(--blue-700);line-height:1.6">
+        Direction C gives the best balance of fee transparency, mobile readiness, and state-restriction gating — at medium engineering cost. It requires one net-new component (Stepper) but avoids the table and card-management complexity of Direction B. Direction A is a valid fallback if Q2 timeline is at risk.
+      </div>
+      <div style="margin-top:12px;font-size:12px;font-weight:600;color:var(--blue-700)">PM: please confirm your direction pick to advance to Stage 7 (Design Execution).</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ── Tab switching ──
+function switchDir(dir) {
+  document.querySelectorAll('.direction-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.dir-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('dir-' + dir).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── State buttons ──
+function setActiveStateBtn(container, btn) {
+  container.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// DIRECTION A — renders
+// ══════════════════════════════════════════
+function setStateA(state) {
+  setActiveStateBtn(document.getElementById('dir-a'), event.currentTarget);
+  renderA(state);
+}
+
+function renderA(state) {
+  const el = document.getElementById('main-a');
+
+  if (state === 'default') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Outstanding balance: <strong>$2,450.00</strong> &nbsp;·&nbsp; No payment plan active</div>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>Your outstanding debt may restrict portal access. Pay now to maintain full access.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment amount <span class="min-badge">min $50</span></label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input class="form-input has-prefix" type="text" value="2,450.00" readonly>
+        </div>
+        <div class="form-hint">Enter any amount between $50.00 and your full balance of $2,450.00</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment method</label>
+        <div class="method-options">
+          <label class="method-option selected" onclick="setStateA('default')">
+            <input type="radio" name="method-a" checked>
+            <div class="method-content">
+              <div class="method-name">🏦 Bank Transfer (ACH)</div>
+              <div class="method-sub">Chase Checking ••6789 · 1–2 business days</div>
+            </div>
+            <div class="method-fee">
+              <div class="fee-amount"><span class="fee-badge fee-badge-free">No fee</span></div>
+            </div>
+          </label>
+          <label class="method-option" onclick="setStateA('cc-selected')">
+            <input type="radio" name="method-a">
+            <div class="method-content">
+              <div class="method-name">💳 Credit Card</div>
+              <div class="method-sub">Visa, Mastercard, Amex accepted</div>
+            </div>
+            <div class="method-fee">
+              <div class="fee-amount"><span class="fee-badge fee-badge-paid">+2.36% fee</span></div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <hr class="divider-line">
+      <div class="fee-breakdown">
+        <div class="fee-row"><span class="fee-desc">Payment amount</span><span class="fee-val">$2,450.00</span></div>
+        <div class="fee-row"><span class="fee-desc">ACH fee</span><span class="fee-val">$0.00</span></div>
+        <hr class="fee-divider">
+        <div class="fee-row total"><span class="fee-desc">Total charged</span><span class="fee-val">$2,450.00</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary">Confirm Payment →</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'cc-selected') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Outstanding balance: <strong>$2,450.00</strong> &nbsp;·&nbsp; No payment plan active</div>
+
+      <div class="form-group">
+        <label class="form-label">Payment amount <span class="min-badge">min $50</span></label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input class="form-input has-prefix" type="text" value="2,450.00" readonly>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment method</label>
+        <div class="method-options">
+          <label class="method-option">
+            <input type="radio" name="method-a2">
+            <div class="method-content">
+              <div class="method-name">🏦 Bank Transfer (ACH)</div>
+              <div class="method-sub">Chase Checking ••6789</div>
+            </div>
+            <div class="method-fee"><span class="fee-badge fee-badge-free">No fee</span></div>
+          </label>
+          <label class="method-option selected">
+            <input type="radio" name="method-a2" checked>
+            <div class="method-content">
+              <div class="method-name">💳 Credit Card</div>
+              <div class="method-sub">Processing fee: 2.36% added at total</div>
+            </div>
+            <div class="method-fee"><span class="fee-badge fee-badge-paid">+2.36% fee</span></div>
+          </label>
+        </div>
+        <!-- Card input fields expand below -->
+        <div class="card-input-section">
+          <div class="card-brand-row">
+            <span class="card-brand active">💳</span>
+            <span style="font-size:11px;color:var(--gray-500);margin-left:4px">Visa · Mastercard · Amex · Discover accepted</span>
+          </div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label class="form-label">Card number</label>
+            <input class="form-input" placeholder="1234 5678 9012 3456" type="text">
+          </div>
+          <div class="input-row col-3">
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Cardholder name</label>
+              <input class="form-input" placeholder="Maria Chen" type="text">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">Expiry</label>
+              <input class="form-input" placeholder="MM / YY" type="text">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">CVC</label>
+              <input class="form-input" placeholder="•••" type="text">
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="save-card-a">
+            <label for="save-card-a">Save this card for future payments</label>
+          </div>
+          <div class="form-hint" style="margin-top:8px">🔒 Card details are processed securely by Stripe. Ethos never stores your card number.</div>
+        </div>
+      </div>
+
+      <hr class="divider-line">
+      <div class="fee-breakdown">
+        <div class="fee-row"><span class="fee-desc">Payment amount</span><span class="fee-val">$2,450.00</span></div>
+        <div class="fee-row highlight"><span class="fee-desc">CC processing fee (2.36%)</span><span class="fee-val">+ $57.82</span></div>
+        <hr class="fee-divider">
+        <div class="fee-row total"><span class="fee-desc">Total charged to card</span><span class="fee-val">$2,507.82</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary" onclick="setStateA('confirm')">Review & Confirm →</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'cc-stored') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Outstanding balance: <strong>$2,450.00</strong></div>
+
+      <div class="form-group">
+        <label class="form-label">Payment amount <span class="min-badge">min $50</span></label>
+        <div class="input-wrap"><span class="input-prefix">$</span>
+          <input class="form-input has-prefix" type="text" value="2,450.00" readonly></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment method</label>
+        <div class="method-options">
+          <label class="method-option">
+            <input type="radio" name="method-a3">
+            <div class="method-content">
+              <div class="method-name">🏦 Chase Checking ••6789</div>
+              <div class="method-sub">ACH · No fee</div>
+            </div>
+            <div class="method-fee"><span class="fee-badge fee-badge-free">No fee</span></div>
+          </label>
+          <label class="method-option selected">
+            <input type="radio" name="method-a3" checked>
+            <div class="method-content">
+              <div class="method-name">💳 Visa ••4242 <span style="font-size:11px;color:var(--gray-400)">Exp. 12/27</span></div>
+              <div class="method-sub">Saved card · 2.36% fee applies · <button class="link-btn">Update card</button></div>
+            </div>
+            <div class="method-fee"><span class="fee-badge fee-badge-paid">+2.36% fee</span></div>
+          </label>
+          <div style="margin-top:4px"><button class="btn-ghost" style="font-size:12px">+ Use a different credit card</button></div>
+        </div>
+      </div>
+
+      <hr class="divider-line">
+      <div class="fee-breakdown">
+        <div class="fee-row"><span class="fee-desc">Payment amount</span><span class="fee-val">$2,450.00</span></div>
+        <div class="fee-row highlight"><span class="fee-desc">CC processing fee (2.36%)</span><span class="fee-val">+ $57.82</span></div>
+        <hr class="fee-divider">
+        <div class="fee-row total"><span class="fee-desc">Total charged</span><span class="fee-val">$2,507.82</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary">Confirm Payment →</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'confirm') {
+    el.innerHTML = `
+      <div class="portal-page-title">Confirm Payment</div>
+      <div class="portal-page-sub">Please review your payment details before confirming.</div>
+
+      <div style="border:1.5px solid var(--gray-200);border-radius:var(--radius);overflow:hidden;margin-bottom:16px">
+        <div class="fee-row" style="padding:12px 16px;border-bottom:1px solid var(--gray-100)"><span class="fee-desc">Amount</span><span class="fee-val" style="font-size:20px;font-weight:700">$2,450.00</span></div>
+        <div class="fee-row" style="padding:10px 16px;border-bottom:1px solid var(--gray-100)"><span class="fee-desc">Payment method</span><span class="fee-val">💳 Visa ••4242</span></div>
+        <div class="fee-row" style="padding:10px 16px;border-bottom:1px solid var(--gray-100)"><span class="fee-desc">CC processing fee</span><span class="fee-val" style="color:var(--amber-600)">$57.82</span></div>
+        <div class="fee-row" style="padding:14px 16px;background:var(--gray-50)"><span class="fee-desc" style="font-weight:700;font-size:14px">Total charged to card</span><span class="fee-val" style="font-size:20px;font-weight:700;color:var(--blue-700)">$2,507.82</span></div>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div>By confirming, you agree that the $57.82 CC processing fee is non-refundable. If you dispute this payment, the full debt amount will be reinstated.</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary">← Edit</button>
+        <button class="btn btn-primary" style="background:#15803D" onclick="setStateA('success')">✓ Confirm & Pay $2,507.82</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'success') {
+    el.innerHTML = `
+      <div class="success-screen">
+        <div class="success-circle">✓</div>
+        <div class="success-title">Payment successful</div>
+        <div class="success-sub">Your payment of <strong>$2,450.00</strong> has been processed.<br>Your outstanding debt balance is now <strong>$0.00</strong>.<br>You have full portal access.</div>
+        <div class="success-ref">Ref: TXN-20260324-8821 &nbsp;·&nbsp; Visa ••4242 &nbsp;·&nbsp; Mar 24, 2026</div>
+        <div style="margin-top:20px"><button class="btn btn-secondary">Back to Payments</button></div>
+      </div>
+    `;
+  }
+
+  else if (state === 'error') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="alert alert-error">
+        <span class="alert-icon">❌</span>
+        <div><strong>Card declined.</strong> Your card was declined by your bank (insufficient funds). Please check your available credit or try a different payment method.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment amount</label>
+        <div class="input-wrap"><span class="input-prefix">$</span><input class="form-input has-prefix" type="text" value="2,450.00"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment method</label>
+        <div class="method-options">
+          <label class="method-option">
+            <input type="radio" name="method-err">
+            <div class="method-content"><div class="method-name">🏦 Bank Transfer (ACH)</div><div class="method-sub">Chase Checking ••6789 · No fee</div></div>
+          </label>
+          <label class="method-option selected error-card">
+            <input type="radio" name="method-err" checked>
+            <div class="method-content">
+              <div class="method-name" style="color:var(--red-600)">💳 Visa ••4242 <span style="font-size:11px">— Declined</span></div>
+              <div class="method-sub" style="color:var(--red-600)">Insufficient funds · Try a different card</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary">Try Again</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'terminated') {
+    el.innerHTML = `
+      <div class="portal-page-title">Pay Your Balance</div>
+      <div class="terminated-notice">
+        <span class="terminated-icon">⚠️</span>
+        <div class="terminated-body">
+          <h4>Your account is no longer active</h4>
+          <p>Terminated agents cannot make payments through the Agent Portal. You can pay your outstanding balance of <strong>$2,450.00</strong> using the secure payment link below. Credit card payments are accepted.</p>
+        </div>
+      </div>
+      <div style="text-align:center;padding:24px;background:var(--gray-50);border:1.5px dashed var(--gray-300);border-radius:var(--radius)">
+        <div style="font-size:13px;color:var(--gray-500);margin-bottom:12px">You will be redirected to a secure Stripe-hosted payment page.</div>
+        <button class="btn btn-primary" style="width:auto;padding:12px 32px">Go to Secure Payment Page →</button>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:10px">🔒 Powered by Stripe · Accepts credit card and ACH</div>
+      </div>
+    `;
+  }
+}
+
+// ══════════════════════════════════════════
+// DIRECTION B — renders
+// ══════════════════════════════════════════
+function setStateB(state) {
+  setActiveStateBtn(document.getElementById('dir-b'), event.currentTarget);
+  renderB(state);
+}
+
+function renderB(state) {
+  const el = document.getElementById('main-b');
+
+  if (state === 'hub') {
+    el.innerHTML = `
+      <div class="portal-page-title">Payments</div>
+
+      <div class="payment-summary-card">
+        <div class="psc-label">Outstanding Debt</div>
+        <div class="psc-amount">$2,450.00</div>
+        <div class="psc-sub">⚠ Portal access at risk</div>
+        <div class="psc-divider"></div>
+        <div class="psc-row"><span>Next installment</span><span>$245.00</span></div>
+        <div class="psc-row"><span>Due date</span><span>Apr 1, 2026</span></div>
+        <div style="margin-top:14px"><button class="btn btn-primary" style="background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);font-size:13px" onclick="setStateB('make-payment')">Make a Payment →</button></div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+          My Payment Methods
+          <button class="btn-ghost" style="font-size:12px" onclick="setStateB('add-cc')">+ Add method</button>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="saved-method-card">
+              <div class="card-icon-circle icon-cc">💳</div>
+              <div class="saved-method-info">
+                <div class="saved-method-name">Visa ••4242</div>
+                <div class="saved-method-sub">Exp. 12/27 · Credit Card</div>
+                <div class="saved-method-actions">
+                  <button class="link-btn">Edit</button>
+                  <button class="link-btn" style="color:var(--red-600)">Remove</button>
+                </div>
+              </div>
+            </div>
+            <div class="saved-method-card">
+              <div class="card-icon-circle icon-ach">🏦</div>
+              <div class="saved-method-info">
+                <div class="saved-method-name">Chase ••6789</div>
+                <div class="saved-method-sub">ACH · No fee</div>
+                <div class="saved-method-actions">
+                  <button class="link-btn">Edit</button>
+                  <button class="link-btn" style="color:var(--red-600)">Remove</button>
+                </div>
+              </div>
+            </div>
+            <div class="add-method-card" onclick="setStateB('add-cc')">
+              <span style="font-size:18px">＋</span> Add credit card
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Payment History</div>
+        <div class="card-body" style="padding:8px 18px">
+          <div class="history-list">
+            <div class="history-item">
+              <div class="history-icon h-success">✓</div>
+              <div class="history-info"><div class="history-title">Installment #3</div><div class="history-date">Mar 1, 2026 · ACH ••6789</div></div>
+              <div class="history-amount">$245.00</div>
+            </div>
+            <div class="history-item">
+              <div class="history-icon h-success">✓</div>
+              <div class="history-info"><div class="history-title">Installment #2</div><div class="history-date">Feb 1, 2026 · ACH ••6789</div></div>
+              <div class="history-amount">$245.00</div>
+            </div>
+            <div class="history-item">
+              <div class="history-icon h-success">✓</div>
+              <div class="history-info"><div class="history-title">Installment #1</div><div class="history-date">Jan 1, 2026 · ACH ••6789</div></div>
+              <div class="history-amount">$245.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (state === 'add-cc') {
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <button class="btn-ghost" onclick="setStateB('hub')">← Back</button>
+        <div class="portal-page-title" style="margin-bottom:0">Add Credit Card</div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--gray-500);margin-bottom:16px;display:flex;gap:6px;align-items:center">
+            🔒 Card details are processed securely by Stripe. Ethos never stores your card number.
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card number</label>
+            <input class="form-input" placeholder="1234 5678 9012 3456" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cardholder name</label>
+            <input class="form-input" placeholder="Maria Chen" type="text">
+          </div>
+          <div class="input-row col-2">
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">Expiry</label><input class="form-input" placeholder="MM / YY"></div>
+            <div class="form-group" style="margin-bottom:0"><label class="form-label">CVC</label><input class="form-input" placeholder="•••"></div>
+          </div>
+          <hr class="divider-line">
+          <div class="alert alert-info" style="margin-bottom:0">
+            <span class="alert-icon">ℹ️</span>
+            <div>A <strong>2.36% processing fee</strong> applies when you pay with this card. The fee will be shown before every payment confirmation.</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="setStateB('hub')">Cancel</button>
+        <button class="btn btn-primary" onclick="setStateB('hub')">Save Card</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'make-payment') {
+    el.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <button class="btn-ghost" onclick="setStateB('hub')">← Back</button>
+        <div class="portal-page-title" style="margin-bottom:0">Make a Payment</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount <span class="min-badge">min $50</span></label>
+        <div class="input-wrap"><span class="input-prefix">$</span><input class="form-input has-prefix" value="245.00" type="text"></div>
+        <div class="form-hint">Outstanding balance: $2,450.00 · Next installment: $245.00</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Pay with</label>
+        <div class="method-options">
+          <label class="method-option">
+            <input type="radio" name="m-b">
+            <div class="method-content"><div class="method-name">🏦 Chase ••6789</div><div class="method-sub">ACH · No fee</div></div>
+            <span class="fee-badge fee-badge-free">No fee</span>
+          </label>
+          <label class="method-option selected">
+            <input type="radio" name="m-b" checked>
+            <div class="method-content"><div class="method-name">💳 Visa ••4242</div><div class="method-sub">Credit card · 2.36% fee</div></div>
+            <span class="fee-badge fee-badge-paid">+2.36%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="fee-breakdown">
+        <div class="fee-row"><span class="fee-desc">Amount</span><span class="fee-val">$245.00</span></div>
+        <div class="fee-row highlight"><span class="fee-desc">CC fee (2.36%)</span><span class="fee-val">+ $5.78</span></div>
+        <hr class="fee-divider">
+        <div class="fee-row total"><span class="fee-desc">Total</span><span class="fee-val">$250.78</span></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary" onclick="setStateB('confirm-b')">Review & Confirm →</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'confirm-b') {
+    el.innerHTML = `
+      <div class="portal-page-title">Confirm Payment</div>
+      <div class="review-box">
+        <div class="review-row"><span class="review-label">Amount</span><span class="review-val" style="font-size:20px;font-weight:700">$245.00</span></div>
+        <div class="review-row"><span class="review-label">Method</span><span class="review-val">💳 Visa ••4242</span></div>
+        <div class="review-row"><span class="review-label">CC fee</span><span class="review-val" style="color:var(--amber-600)">$5.78</span></div>
+        <div class="review-row"><span class="review-total-label">Total charged</span><span class="review-total" style="color:var(--blue-700)">$250.78</span></div>
+      </div>
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div>If you dispute this payment, the $245.00 will be added back to your debt balance.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="setStateB('make-payment')">← Edit</button>
+        <button class="btn btn-primary" style="background:#15803D">✓ Confirm & Pay $250.78</button>
+      </div>
+    `;
+  }
+
+  else if (state === 'empty') {
+    el.innerHTML = `
+      <div class="portal-page-title">Payments</div>
+      <div class="payment-summary-card">
+        <div class="psc-label">Outstanding Debt</div>
+        <div class="psc-amount">$2,450.00</div>
+        <div class="psc-sub">⚠ Portal access at risk</div>
+        <div style="margin-top:14px"><button class="btn btn-primary" style="background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);font-size:13px" onclick="setStateB('add-cc')">Make a Payment →</button></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">My Payment Methods</div>
+        <div class="card-body" style="text-align:center;padding:32px">
+          <div style="font-size:32px;margin-bottom:12px">💳</div>
+          <div style="font-size:14px;font-weight:600;color:var(--gray-700);margin-bottom:6px">No payment methods saved</div>
+          <div style="font-size:13px;color:var(--gray-500);margin-bottom:16px">Add a credit card or bank account to pay faster in the future.</div>
+          <button class="btn btn-primary" style="width:auto" onclick="setStateB('add-cc')">+ Add a payment method</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ══════════════════════════════════════════
+// DIRECTION C — renders
+// ══════════════════════════════════════════
+function setStateC(state) {
+  setActiveStateBtn(document.getElementById('dir-c'), event.currentTarget);
+  renderC(state);
+}
+
+function renderC(state) {
+  const el = document.getElementById('main-c');
+
+  function stepperHtml(activeStep) {
+    const steps = [
+      { n: 1, label: 'Amount', done: activeStep > 1 },
+      { n: 2, label: 'Method', done: activeStep > 2 },
+      { n: 3, label: 'Confirm', done: activeStep > 3 },
+    ];
+    return `<div class="stepper">
+      ${steps.map((s, i) => `
+        <div class="step-item">
+          <div class="step-col">
+            <div class="step-circle ${s.done ? 'step-done' : s.n === activeStep ? 'step-active' : 'step-pending'}">
+              ${s.done ? '✓' : s.n}
+            </div>
+            <div class="step-label ${s.done ? 'step-label-done' : s.n === activeStep ? 'step-label-active' : 'step-label-pending'}">${s.label}</div>
+          </div>
+          ${i < steps.length - 1 ? `<div class="step-connector ${s.done ? 'conn-done' : 'conn-pending'}"></div>` : ''}
+        </div>
+      `).join('')}
+    </div>`;
+  }
+
+  if (state === 'step1') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Outstanding balance: <strong>$2,450.00</strong></div>
+      ${stepperHtml(1)}
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>Unpaid debt may restrict your portal access. Paying in full will restore full access immediately.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">How much would you like to pay? <span class="min-badge">min $50</span></label>
+        <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:10px">
+          <button style="padding:12px;border:1.5px solid var(--blue-700);border-radius:var(--radius);background:var(--blue-50);font-size:13px;font-weight:700;color:var(--blue-700);cursor:pointer">
+            Pay full balance<br><span style="font-size:18px">$2,450.00</span>
+          </button>
+          <button style="padding:12px;border:1.5px solid var(--gray-200);border-radius:var(--radius);background:white;font-size:13px;font-weight:600;color:var(--gray-700);cursor:pointer">
+            Next installment<br><span style="font-size:18px">$245.00</span>
+          </button>
+        </div>
+        <div class="form-hint">Or enter a custom amount:</div>
+        <div class="input-wrap" style="margin-top:8px"><span class="input-prefix">$</span>
+          <input class="form-input has-prefix" placeholder="Enter amount" type="text"></div>
+        <div class="form-hint">Minimum $50.00 · Maximum $2,450.00</div>
+      </div>
+
+      <div class="stepper-footer">
+        <button class="step-back-btn" style="opacity:0.4;cursor:not-allowed">← Back</button>
+        <button class="step-next-btn" onclick="setStateC('step2-ach')">Continue: Choose Method →</button>
+        <span class="step-progress">Step 1 of 3</span>
+      </div>
+    `;
+  }
+
+  else if (state === 'step2-ach') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Paying: <strong>$2,450.00</strong></div>
+      ${stepperHtml(2)}
+
+      <div style="font-size:14px;font-weight:600;color:var(--gray-700);margin-bottom:14px">How would you like to pay?</div>
+
+      <div class="method-option-c selected-c" onclick="setStateC('step2-ach')">
+        <div class="moc-header">
+          <input type="radio" name="mc" checked>
+          <span class="moc-icon">🏦</span>
+          <span class="moc-name">Bank Transfer (ACH)</span>
+          <div class="moc-badge"><span class="fee-badge fee-badge-free">No fee</span></div>
+        </div>
+        <div class="moc-body">
+          <div class="moc-stored">Chase Checking ••6789 · Typically 1–2 business days</div>
+          <div class="moc-total">
+            <span class="moc-total-label">You'll be charged</span>
+            <span class="moc-total-val">$2,450.00</span>
+          </div>
+          <span class="moc-fee-free">✓ No processing fee</span>
+        </div>
+      </div>
+
+      <div class="method-option-c" onclick="setStateC('step2-cc')">
+        <div class="moc-header">
+          <input type="radio" name="mc">
+          <span class="moc-icon">💳</span>
+          <span class="moc-name">Credit Card</span>
+          <div class="moc-badge"><span class="fee-badge fee-badge-paid">+2.36% fee</span></div>
+        </div>
+        <div class="moc-body">
+          <div class="moc-stored">Visa ••4242 (saved) · or use a different card</div>
+          <div class="moc-total">
+            <span class="moc-total-label">You'll be charged</span>
+            <span class="moc-total-val">$2,507.82</span>
+          </div>
+          <span class="moc-fee-note">⚡ Includes $57.82 processing fee</span>
+        </div>
+      </div>
+
+      <div class="stepper-footer">
+        <button class="step-back-btn" onclick="setStateC('step1')">← Back</button>
+        <button class="step-next-btn" onclick="setStateC('step3')">Continue: Review →</button>
+        <span class="step-progress">Step 2 of 3</span>
+      </div>
+    `;
+  }
+
+  else if (state === 'step2-cc') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Paying: <strong>$2,450.00</strong></div>
+      ${stepperHtml(2)}
+
+      <div style="font-size:14px;font-weight:600;color:var(--gray-700);margin-bottom:14px">How would you like to pay?</div>
+
+      <div class="method-option-c" onclick="setStateC('step2-ach')">
+        <div class="moc-header">
+          <input type="radio" name="mc2">
+          <span class="moc-icon">🏦</span>
+          <span class="moc-name">Bank Transfer (ACH)</span>
+          <div class="moc-badge"><span class="fee-badge fee-badge-free">No fee</span></div>
+        </div>
+        <div class="moc-body">
+          <div class="moc-stored">Chase Checking ••6789 · 1–2 business days</div>
+          <div class="moc-total">
+            <span class="moc-total-label">You'll be charged</span>
+            <span class="moc-total-val">$2,450.00</span>
+          </div>
+          <span class="moc-fee-free">✓ No processing fee</span>
+        </div>
+      </div>
+
+      <div class="method-option-c selected-c" onclick="setStateC('step2-cc')">
+        <div class="moc-header">
+          <input type="radio" name="mc2" checked>
+          <span class="moc-icon">💳</span>
+          <span class="moc-name">Credit Card</span>
+          <div class="moc-badge"><span class="fee-badge fee-badge-paid">+2.36% fee</span></div>
+        </div>
+        <div class="moc-body">
+          <div class="moc-stored">Visa ••4242 · Exp. 12/27 · <button class="link-btn" style="font-size:11px">use a different card</button></div>
+          <div class="moc-total">
+            <span class="moc-total-label">You'll be charged</span>
+            <span class="moc-total-val" style="color:var(--blue-700)">$2,507.82</span>
+          </div>
+          <span class="moc-fee-note">⚡ Includes $57.82 processing fee (2.36%)</span>
+        </div>
+      </div>
+
+      <div class="checkbox-row" style="margin-top:-4px;margin-bottom:4px;padding-left:4px">
+        <input type="checkbox" id="save-card-c">
+        <label for="save-card-c" style="font-size:12px;color:var(--gray-600)">Save this card for future payments</label>
+      </div>
+
+      <div class="stepper-footer">
+        <button class="step-back-btn" onclick="setStateC('step1')">← Back</button>
+        <button class="step-next-btn" onclick="setStateC('step3')">Continue: Review →</button>
+        <span class="step-progress">Step 2 of 3</span>
+      </div>
+    `;
+  }
+
+  else if (state === 'step3') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Final review before payment</div>
+      ${stepperHtml(3)}
+
+      <div class="review-box">
+        <div class="review-row"><span class="review-label">Debt payment amount</span><span class="review-val" style="font-size:18px;font-weight:700">$2,450.00</span></div>
+        <div class="review-row"><span class="review-label">Payment method</span><span class="review-val">💳 Visa ••4242</span></div>
+        <div class="review-row"><span class="review-label">Processing fee (2.36%)</span><span class="review-val" style="color:var(--amber-600)">+ $57.82</span></div>
+        <div style="border-top:2px solid var(--gray-200);margin-top:4px;padding-top:12px;display:flex;justify-content:space-between;align-items:baseline">
+          <span class="review-total-label">Total charged to card</span>
+          <span class="review-total" style="font-size:22px;color:var(--blue-700)">$2,507.82</span>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:12px">
+        <span class="alert-icon">ℹ️</span>
+        <div style="font-size:12px">The $57.82 CC processing fee is charged by Stripe and is non-refundable. If you dispute this payment, the $2,450.00 debt amount will be reinstated on your account.</div>
+      </div>
+
+      <div class="stepper-footer">
+        <button class="step-back-btn" onclick="setStateC('step2-cc')">← Edit</button>
+        <button class="step-next-btn" style="background:#15803D" onclick="setStateC('success-c')">✓ Confirm & Pay $2,507.82</button>
+        <span class="step-progress">Step 3 of 3</span>
+      </div>
+    `;
+  }
+
+  else if (state === 'success-c') {
+    el.innerHTML = `
+      <div class="success-screen">
+        <div class="success-circle">✓</div>
+        <div class="success-title">Payment successful</div>
+        <div class="success-sub">Your debt payment of <strong>$2,450.00</strong> has been processed.<br>Outstanding balance: <strong style="color:var(--green-600)">$0.00</strong> · Full portal access restored.</div>
+        <div class="success-ref">Ref: TXN-20260324-8821 &nbsp;·&nbsp; Visa ••4242 &nbsp;·&nbsp; Mar 24, 2026</div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-secondary">View Receipt</button>
+          <button class="btn btn-primary" style="width:auto;padding:10px 20px">Back to Dashboard</button>
+        </div>
+      </div>
+    `;
+  }
+
+  else if (state === 'error-c') {
+    el.innerHTML = `
+      <div class="portal-page-title">Make a Payment</div>
+      <div class="portal-page-sub">Paying: <strong>$2,450.00</strong></div>
+      ${stepperHtml(3)}
+
+      <div class="alert alert-error">
+        <span class="alert-icon">❌</span>
+        <div><strong>Payment failed.</strong> Your card was declined (do_not_honor). Please try again or select a different payment method.</div>
+      </div>
+
+      <div class="review-box" style="opacity:0.6">
+        <div class="review-row"><span class="review-label">Amount</span><span class="review-val">$2,450.00</span></div>
+        <div class="review-row"><span class="review-label">Method</span><span class="review-val" style="color:var(--red-600)">💳 Visa ••4242 — Declined</span></div>
+        <div class="review-row"><span class="review-label">Fee</span><span class="review-val">$57.82</span></div>
+        <div style="border-top:2px solid var(--gray-200);margin-top:4px;padding-top:12px;display:flex;justify-content:space-between">
+          <span class="review-total-label">Total</span><span class="review-total">$2,507.82</span>
+        </div>
+      </div>
+
+      <div class="stepper-footer">
+        <button class="step-back-btn" onclick="setStateC('step2-cc')">← Change method</button>
+        <button class="step-next-btn">Try Again</button>
+      </div>
+    `;
+  }
+}
+
+// ── Init ──
+renderA('default');
+renderB('hub');
+renderC('step1');
+</script>
+</body>
+</html>
